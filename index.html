@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Footprint Game</title>
+<style>
+:root{
+  --paper:#fffaf3;--ink:#211812;--muted:#715f52;--line:rgba(148,103,45,.28);
+  --yellow:#f5cc4d;--orange:#f39a3d;--red:#cf5b4e;--green:#6d9b6a;
+  --shadow:rgba(36,24,12,.16);--soft:rgba(180,125,50,.14);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Georgia,"Times New Roman",serif;color:var(--ink);
+background:radial-gradient(circle at top left,rgba(245,204,77,.28),transparent 35%),
+linear-gradient(135deg,#f7efe4,#edd4ba);padding:14px}
+.app{max-width:980px;margin:0 auto;background:rgba(255,250,243,.96);border:1px solid var(--line);
+border-radius:30px;box-shadow:0 24px 70px var(--shadow);overflow:hidden}
+header{text-align:center;padding:34px 24px 22px;background:linear-gradient(180deg,rgba(180,125,50,.18),transparent)}
+.eyebrow{font:900 12px Arial;letter-spacing:.18em;text-transform:uppercase;color:#7a5324;margin-bottom:10px}
+h1{font-size:clamp(42px,8vw,82px);line-height:.92;font-weight:500;margin:0}
+.tag{font-size:20px;line-height:1.4;color:var(--muted);max-width:720px;margin:18px auto 0}
+main{padding:24px}.screen{display:none}.screen.active{display:block}
+h2{font-size:clamp(30px,5vw,50px);line-height:1.05;font-weight:500;margin:0 0 14px}
+h3{font-size:24px;margin:18px 0 8px}p{font-size:18px;line-height:1.48;color:var(--muted)}
+.lead{font-size:21px;color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.step{border-radius:999px;padding:9px 8px;text-align:center;font:900 12px Arial;text-transform:uppercase;letter-spacing:.06em;color:#3a2a18;opacity:.34}
+.step.on{opacity:1}.s1{background:var(--yellow)}.s2{background:var(--orange)}.s3{background:var(--red);color:white}.s4{background:var(--green);color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
+.tile{background:white;border:1px solid var(--line);border-radius:22px;padding:20px;cursor:pointer;min-height:126px;transition:.12s;text-align:left}
+.tile:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(36,24,12,.12)}
+.tile b{display:block;font-size:22px;margin-bottom:8px}.tile span{font-size:16px;color:var(--muted);line-height:1.38}
+.card{background:white;border:1px solid var(--line);border-radius:26px;padding:24px}
+button{border:0;border-radius:999px;padding:14px 22px;cursor:pointer;font:900 15px Arial}
+.primary{background:#211812;color:#fffaf3}.secondary{background:var(--soft);color:#211812}.ghost{background:transparent;border:1px solid var(--line)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:24px}
+.progress{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-bottom:22px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--red))}
+.meta{display:flex;justify-content:space-between;font:13px Arial;color:var(--muted);margin-bottom:8px}
+.cat{font:900 12px Arial;letter-spacing:.13em;text-transform:uppercase;color:#7a5324;margin-bottom:12px}
+.answers{display:grid;gap:12px;margin-top:20px}.answer{width:100%;text-align:left;background:#fffaf3;border:1px solid var(--line);border-radius:18px;padding:16px 18px;font:17px Georgia;color:var(--ink)}
+.badge{display:inline-block;border-radius:999px;padding:8px 12px;font:900 12px Arial;letter-spacing:.1em;text-transform:uppercase;background:rgba(109,155,106,.16);color:#4b7448;margin-bottom:12px}
+.big{text-align:center;font-size:clamp(34px,6vw,64px);line-height:1;margin:0 0 10px}
+.resultGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.mini{background:#fffaf3;border:1px solid var(--line);border-radius:20px;padding:16px;text-align:left}.mini .l{font:900 12px Arial;letter-spacing:.1em;text-transform:uppercase;color:#7a5324}.mini .v{font-size:22px;margin-top:8px}
+.break{display:grid;gap:10px;margin-top:20px}.row{display:grid;grid-template-columns:140px 1fr 34px;gap:10px;align-items:center;font:14px Arial;color:var(--muted)}.track{height:8px;background:var(--soft);border-radius:999px;overflow:hidden}.fill{height:100%;background:#b88945}
+.hiddenCat{display:none;margin-top:22px}.catalogue{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.entry{background:#fffaf3;border:1px solid var(--line);border-radius:18px;padding:14px}.entry b{font-size:18px}.entry p{font-size:14px;margin:7px 0 0}
+@media(max-width:720px){.steps,.grid,.resultGrid,.catalogue{grid-template-columns:1fr}.row{grid-template-columns:105px 1fr 30px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="eyebrow">The Na Pyramid</div>
+<h1>The Footprint Game</h1>
+<p class="tag">People leave footprints. The Pyramid helps you understand what they mean.</p>
+</header>
+<main>
+
+<section id="home" class="screen active">
+<div class="steps"><div class="step s1 on">1 Want</div><div class="step s2">2 Person</div><div class="step s3">3 Footprints</div><div class="step s4">4 Result</div></div>
+<p class="lead"><b>Looking For Love, Trouble, Adventure or a Tax Deduction?</b></p>
+<p>Let’s find out. Most people think they know what they want. The evidence frequently disagrees.</p>
+<div class="grid">
+<div class="tile" onclick="beginWantOnly()"><b>🟡 What am I looking for?</b><span>Work out whether you want a relationship, a delightful complication, or peace with no additional humans.</span></div>
+<div class="tile" onclick="beginMetSomeone()"><b>🟠 I met someone</b><span>First say what you want them to be. Then test whether their footprints match.</span></div>
+</div>
+</section>
+
+<section id="wantIntro" class="screen">
+<div class="steps"><div class="step s1 on">1 Want</div><div class="step s2">2 Person</div><div class="step s3">3 Footprints</div><div class="step s4">4 Result</div></div>
+<h2>🟡 What am I looking for?</h2>
+<p>Answer quickly. The Pyramid is looking for patterns, not polished speeches.</p>
+<div class="grid">
+<div class="tile" onclick="setWantBase('relationship')"><b>❤️ Relationship</b><span>Safe, serious, intimate, or life-shaped.</span></div>
+<div class="tile" onclick="setWantBase('situationship')"><b>🍷 Situationship</b><span>Chemistry, company, adventure, or a delightful complication.</span></div>
+<div class="tile" onclick="setWantBase('none')"><b>🌱 Not looking right now</b><span>Peace, freedom, healing, sleep, and no extra human project.</span></div>
+<div class="tile" onclick="startWantQuiz('unknown')"><b>🤷 I have absolutely no idea</b><span>Excellent. Honesty is an underrated quality.</span></div>
+</div>
+<div class="actions"><button class="ghost" onclick="go('home')">Back</button></div>
+</section>
+
+<section id="wantResult" class="screen">
+<div class="steps"><div class="step s1 on">1 Want</div><div class="step s2">2 Person</div><div class="step s3">3 Footprints</div><div class="step s4">4 Result</div></div>
+<div class="card" id="wantResultBox"></div>
+<div class="actions">
+<button class="primary" onclick="beginMetSomeoneWithKnownWant()">Now test someone against this 👣</button>
+<button class="secondary" onclick="beginWantOnly()">Redo what I want</button>
+<button class="ghost" onclick="go('home')">Home</button>
+</div>
+</section>
+
+<section id="metSomeone" class="screen">
+<div class="steps"><div class="step s1">1 Want</div><div class="step s2 on">2 Person</div><div class="step s3">3 Footprints</div><div class="step s4">4 Result</div></div>
+<h2>🟠 I met someone</h2>
+<p class="lead"><b>First: what do you want them to be?</b></p>
+<p>Then the Pyramid will test what they actually are.</p>
+<div class="grid">
+<div class="tile" onclick="setDesiredAndProceed('relationship')"><b>❤️ Relationship</b><span>I want this person to be relationship material.</span></div>
+<div class="tile" onclick="setDesiredAndProceed('situationship')"><b>🍷 Situationship</b><span>I want this person to bring joy, chemistry, stimulation or fun.</span></div>
+<div class="tile" onclick="setDesiredAndProceed('none')"><b>🌱 Not looking right now</b><span>I am not sure I should be adding them to my life at all.</span></div>
+<div class="tile" onclick="startWantQuiz('thenPerson')"><b>🤷 I don’t know</b><span>Find out what you want first, then continue automatically.</span></div>
+</div>
+<div class="actions"><button class="ghost" onclick="go('home')">Back</button></div>
+</section>
+
+<section id="preFootprints" class="screen">
+<div class="steps"><div class="step s1">1 Want</div><div class="step s2 on">2 Person</div><div class="step s3">3 Footprints</div><div class="step s4">4 Result</div></div>
+<div class="card">
+<div class="badge">Desired role selected</div>
+<h2 id="desiredTitle"></h2>
+<p>Now answer questions about their behaviour. Not promises. Not potential. Not cheekbones. Footprints only.</p>
+</div>
+<div class="actions"><button class="primary" onclick="startFootprints()">Start footprint test 🔴</button><button class="secondary" onclick="beginMetSomeone()">Change desired role</button></div>
+</section>
+
+<section id="quiz" class="screen">
+<div class="steps"><div class="step s1" id="p1">1 Want</div><div class="step s2" id="p2">2 Person</div><div class="step s3 on" id="p3">3 Footprints</div><div class="step s4" id="p4">4 Result</div></div>
+<div class="meta"><span id="qNum"></span><span id="qMode"></span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="card">
+<div class="cat" id="qCat"></div>
+<h2 id="qText"></h2>
+<div class="answers" id="answers"></div>
+</div>
+</section>
+
+<section id="result" class="screen">
+<div class="steps"><div class="step s1">1 Want</div><div class="step s2">2 Person</div><div class="step s3">3 Footprints</div><div class="step s4 on">4 Result</div></div>
+<div class="card" id="resultBox"></div>
+<div class="actions">
+<button class="primary" onclick="beginMetSomeone()">Test another person</button>
+<button class="secondary" onclick="go('home')">Start again</button>
+<button class="ghost" onclick="toggleCatalogue()">Reveal full Human Catalogue</button>
+</div>
+<div class="hiddenCat" id="catalogue"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+const wantQuestions=[
+{cat:"Direction",text:"What sounds most appealing right now?",a:[
+["A reliable person beside me when life gets interesting.",{relationship:3,builder:2,romantic:2}],
+["Chemistry, adventure, stories and a little danger in controlled doses.",{situationship:4,adventurer:3}],
+["Conversation, stimulation, variety and fascinating humans.",{situationship:3,collector:3}],
+["Peace. Freedom. No additional humans.",{none:5}]
+]},
+{cat:"Need",text:"Which absence bothers you most?",a:[
+["No reliability.",{relationship:4,builder:3}],
+["No spark.",{situationship:4,adventurer:3}],
+["No intellectual connection.",{collector:4,situationship:2}],
+["No personal freedom.",{none:4}]
+]},
+{cat:"Pattern",text:"Your historic weakness is probably:",a:[
+["Preferred Vices wearing expensive emotional perfume.",{relationship:2,romantic:2}],
+["Chaos Merchants with excellent opening arguments.",{relationship:2,recovering:4}],
+["Fascinating people who were never going to be useful.",{collector:4,situationship:2}],
+["Turning every human into a project. I am currently closed for renovations.",{none:4}]
+]},
+{cat:"Ideal",text:"The ideal connection should make you feel:",a:[
+["Safe, chosen and calm.",{relationship:4,romantic:3}],
+["Alive, curious and slightly reckless.",{situationship:4,adventurer:3}],
+["Mentally lit up.",{collector:4,situationship:2}],
+["Unbothered. My own life is the main event.",{none:5}]
+]},
+{cat:"Future",text:"Three months from now, what would make you happiest?",a:[
+["A person who has become part of my daily life.",{relationship:4,builder:3}],
+["A delightful connection that has not tried to move in.",{situationship:4}],
+["Several interesting humans in different categories.",{collector:4,situationship:2}],
+["More strength, money, sleep, clarity and nobody asking where this is going.",{none:5}]
+]}
+];
+
+const footprintQuestions=[
+{cat:"Communication",dim:"communication",text:"When something changes, how do they communicate?",a:[
+["They disappear and let ambiguity do the unpaid labour.",0],["They become vague, short or atmospheric.",2],["They explain eventually, usually after being asked.",6],["They tell you clearly and promptly.",10]]},
+{cat:"Initiative",dim:"initiative",text:"If you stop creating momentum, what happens?",a:[
+["The structure collapses like wet cardboard.",0],["They watch from the balcony but do not come downstairs.",2],["They check in occasionally.",6],["They actively create plans, contact or real-world movement.",10]]},
+{cat:"Reliability",dim:"reliability",text:"Words and actions:",a:[
+["Appear to have separate legal representation.",0],["Overlap occasionally, by coincidence or weather conditions.",3],["Mostly match.",7],["Match often enough to build trust.",10]]},
+{cat:"Curiosity",dim:"curiosity",text:"When you share something important, they:",a:[
+["Respond like customer service after closing time.",0],["Ask one surface question.",3],["Show real interest and remember details.",7],["Make you feel seen, not merely observed.",10]]},
+{cat:"Kindness",dim:"kindness",text:"When you are stressed or under pressure, they:",a:[
+["Become scarce.",0],["Send a line and retreat.",3],["Listen with some warmth.",7],["Reduce your load without turning it into theatre.",10]]},
+{cat:"Chemistry",dim:"chemistry",text:"The chemistry is:",a:[
+["A rumour started by poor lighting.",0],["Pleasant enough.",4],["Strong and enjoyable.",8],["Ridiculous. The Committee requests ventilation.",10]]},
+{cat:"Stimulation",dim:"stimulation",text:"Mentally, they are:",a:[
+["A long corridor with no windows.",0],["Fine. Acceptable. Beige.",3],["Interesting and engaging.",7],["A dangerous intellectual temptation.",10]]},
+{cat:"Peace",dim:"peace",text:"Your nervous system around them feels:",a:[
+["Like twelve browser tabs and one is playing music.",0],["Alert.",3],["Mostly steady.",7],["Calm, spacious and unconfused.",10]]},
+{cat:"Clarity",dim:"clarity",text:"How much ambiguity do they create?",a:[
+["A full atmospheric installation.",0],["Enough to require legal analysis.",3],["Some, but they clarify.",7],["Very little. Adult communication detected.",10]]},
+{cat:"Integration",dim:"integration",text:"Do they make real space for you in their life?",a:[
+["No. You are stored in the decorative cupboard.",0],["Only when convenient.",3],["Some space, not yet structural.",6],["Yes. Their behaviour shows increasing integration.",10]]}
+];
+
+const catalogue={
+rel:[["⚓ Safe Harbour","I can relax. Words and actions match. No games, no uncertainty."],["🧭 Co-Captain","Shared decisions, direction and responsibility."],["🤝 Life Accomplice","Favourite human. Knows the whole story."],["❤️ Relationship","Love, desire, trust, friendship, reliability, shared future."]],
+delight:[["🍫 Chocolate Supplier","Life tastes better. Chemistry, flirting, anticipation, fun."],["✨ Pleasant Distraction","Makes a Tuesday evening better."],["🍷 Preferred Vice","Objectively a terrible idea. Subjectively irresistible."],["🥂 Champagne Friend","Spectacular in small doses. Unsuitable as a staple diet."],["🎭 Intellectual Temptation","More addictive than sex, and much harder to explain."],["🎪 Chaos Merchant","Leaves stories, invoices and emotional paperwork."],["💎 Lifestyle Upgrade","Improves comfort, not necessarily the soul."],["☕ Favourite Stranger","Always enjoyable, never quite integrated."],["🎨 Muse","Excellent artistic material. Often terrible relationship material."],["🍝 Roman Holiday","Wonderful chapter. Wrong book."],["🤝 Utility Contractor","Useful, functional, replaceable. No chemistry required."],["🏦 Strategic Ally","Mutual advantage. The United Nations of relationships."]],
+wrong:[["📦 Wrong Delivery","You ordered Safe Harbour. The universe delivered Chaos Merchant."],["🚫 Not Fit for Purpose","Charming perhaps. Still not fit for the position applied for."],["🧾 Administrative Burden","Creates confusion, paperwork and emotional audits."],["⚠️ Emotional Liability","Costs exceed returns."],["🚧 Under Construction","Not bad. Not available. Not operational."],["🥀 Poor Investment","Excellent pitch. Weak fundamentals."],["🚪 Lobby Visitor","Reception access granted. Further access denied."],["🕳️ Emotional Sinkhole","Investment high. Returns elusive."],["🔄 Perpetual Project","Always becoming. Never arriving."],["🧊 Emotional Airbnb","Available occasionally. No long-term residency rights."],["📡 Signal Without Substance","Strong transmission. No payload."],["🎭 Declaration Specialist","Excellent at saying things. Footprints not found."],["🌫️ Ambiguity Artist","Leaves no clear answers. Only atmosphere."],["⏳ Future Faking Consultant","Discusses wonderful futures. Rarely attends them."],["🎟️ Limited Edition Experience","Wonderful chapter. Not a series."]]
+};
+
+let mode="", idx=0, scores={}, desired=null, lastWant=null;
+
+function go(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"});}
+function beginWantOnly(){go("wantIntro")}
+function beginMetSomeone(){go("metSomeone")}
+function setWantBase(base){desired=base; lastWant={broad:base,title:base==="relationship"?"❤️ Relationship seeker":base==="situationship"?"🍷 Delightful complication seeker":"🌱 Currently not hiring",text:base==="relationship"?"You want something capable of becoming safe, serious or life-shaped.":base==="situationship"?"You want joy, chemistry, stimulation or adventure without pretending it is a mortgage.":"You want peace, independence and fewer humans with login rights."};showWantResult(lastWant);}
+function startWantQuiz(next){mode=next;idx=0;scores={relationship:0,situationship:0,none:0,romantic:0,builder:0,adventurer:0,collector:0,recovering:0};render(wantQuestions);}
+function render(list){
+go("quiz");let q=list[idx];
+document.getElementById("qNum").textContent=`Question ${idx+1} of ${list.length}`;
+document.getElementById("qMode").textContent=mode==="footprints"?"Reading footprints":"Finding what you want";
+document.getElementById("bar").style.width=(idx/list.length*100)+"%";
+document.getElementById("qCat").textContent=q.cat;document.getElementById("qText").textContent=q.text;
+let a=document.getElementById("answers");a.innerHTML="";
+q.a.forEach(x=>{let b=document.createElement("button");b.className="answer";b.textContent=x[0];b.onclick=()=>choose(x[1],q.dim);a.appendChild(b);});
+}
+function choose(val,dim){
+if(mode==="unknown"||mode==="thenPerson"){
+ Object.entries(val).forEach(([k,v])=>scores[k]=(scores[k]||0)+v);
+ idx++; if(idx<wantQuestions.length)render(wantQuestions); else {let r=getWant();desired=r.broad;lastWant=r;if(mode==="thenPerson")showPre();else showWantResult(r);}
+}else{
+ scores[dim]=val;idx++;if(idx<footprintQuestions.length)render(footprintQuestions);else showResult();
+}}
+function getWant(){
+let broad=["relationship","situationship","none"].sort((a,b)=>(scores[b]||0)-(scores[a]||0))[0];
+if(broad==="none")return{broad,title:"🌱 Currently Not Hiring",text:"You appear to want independence, recovery, growth or peace more than a new human project."};
+let ps=[["romantic","❤️ The Romantic","Looking for Safe Harbour, Co-Captain and Relationship. Danger: dating Preferred Vices."],["builder","🧭 The Builder","Looking for Co-Captain and Life Accomplice. Danger: getting trapped with an Ambiguity Artist."],["adventurer","🍷 The Adventurer","Looking for Preferred Vice, Co-Conspirator and Muse. Danger: accidentally marrying a Utility Contractor."],["collector","🎭 The Collector","Looking for Champagne Friend, Favourite Stranger and Intellectual Temptation. Danger: mistaking fascination for compatibility."],["recovering","🌪️ The Recovering Chaos Merchant","Claims to want excitement. Actually needs a Safe Harbour. Most common after 40."]];
+let p=ps.sort((a,b)=>(scores[b[0]]||0)-(scores[a[0]]||0))[0];return{broad,title:p[1],text:p[2]};
+}
+function showWantResult(r){
+document.getElementById("wantResultBox").innerHTML=`<div class="badge">Your current direction</div><h2 class="big">${r.title}</h2><p class="verdict">${r.text}</p><p class="verdict"><b>Broad destination:</b> ${labelDesired(r.broad)}</p><p class="verdict">Next: test a real person against this.</p>`;
+go("wantResult");
+}
+function beginMetSomeoneWithKnownWant(){desired=lastWant.broad;showPre();}
+function setDesiredAndProceed(d){desired=d;showPre();}
+function showPre(){document.getElementById("desiredTitle").textContent=labelDesired(desired);go("preFootprints");}
+function labelDesired(d){return d==="relationship"?"❤️ Relationship":d==="situationship"?"🍷 Situationship":d==="none"?"🌱 Not looking right now":"🤷 I don’t know";}
+function startFootprints(){mode="footprints";idx=0;scores={communication:0,initiative:0,reliability:0,curiosity:0,kindness:0,chemistry:0,stimulation:0,peace:0,clarity:0,integration:0};render(footprintQuestions);}
+function avg(keys){return keys.reduce((s,k)=>s+(scores[k]||0),0)/keys.length;}
+function showResult(){
+let rel=avg(["communication","initiative","reliability","kindness","peace","integration"]), del=avg(["chemistry","stimulation","curiosity"]), bad=10-(scores.clarity||0);
+let found,fam,verdict,rec,promo;
+if(bad>=7&&scores.communication<=4){found="🌫️ Ambiguity Artist";fam="📦 Wrong Delivery";verdict="Candidate demonstrates advanced fog-generation capabilities. While undeniably atmospheric, the Committee found insufficient evidence of roads, maps or destinations.";rec="Promotion denied. Replacement shopping may be appropriate.";promo="Low";}
+else if(rel<=3&&del>=7){found="🎪 Chaos Merchant";fam="📦 Wrong Delivery";verdict="Exciting. Unpredictable. Leaves stories, invoices and emotional paperwork.";rec="Enjoy only if insured.";promo="Low";}
+else if(rel<=4&&scores.integration<=3){found="🧊 Emotional Airbnb";fam="📦 Wrong Delivery";verdict="Available occasionally. No long-term residency rights.";rec="Do not unpack sentimental luggage.";promo="Low";}
+else if(rel>=8&&scores.peace>=8&&scores.integration>=7){found="⚓ Safe Harbour";fam="❤️ Relationship Material";verdict="Words and actions mostly match. Candidate reduces confusion rather than manufacturing it.";rec="Continue gathering footprints.";promo="High";}
+else if(rel>=7&&scores.integration>=7){found="🧭 Co-Captain";fam="❤️ Relationship Material";verdict="Shared direction, effort and adult functionality detected.";rec="Proceed with optimism and an audit trail.";promo="High";}
+else if(del>=8&&rel>=5){found="👣 Co-Conspirator";fam="🍷 The Delightful Complications";verdict="Shared jokes, curiosity and chemistry detected.";rec="Promotion possible, but only through consistency.";promo="Medium";}
+else if(scores.chemistry>=8){found="🍫 Chocolate Supplier";fam="🍷 The Delightful Complications";verdict="Life tastes better. Chemistry, flirting, anticipation and fun.";rec="Enjoy the chocolate. Do not build a bridge out of it.";promo="Medium";}
+else if(scores.stimulation>=8){found="🎭 Intellectual Temptation";fam="🍷 The Delightful Complications";verdict="Mentally dangerous. Can be more addictive than sex.";rec="Do not mistake fascination for compatibility.";promo="Medium";}
+else if(rel>=5&&del<=4){found="🤝 Utility Contractor";fam="🍷 The Delightful Complications";verdict="Useful, functional and possibly reliable. Chemistry not detected.";rec="Suitable for specific purposes.";promo="Low";}
+else{found="✨ Pleasant Distraction";fam="🍷 The Delightful Complications";verdict="Enjoyable company. Makes a Tuesday evening better.";rec="Fine in small doses. Do not over-capitalise.";promo="Medium";}
+let comp=compat(fam), match=comp>=80?"🎯 Jackpot: what you wanted and what you found broadly align.":comp>=50?"⚖️ Reflect: there is value here, but the fit needs honest limits.":"🛒 Consider replacement: the candidate may not supply the product requested.";
+document.getElementById("resultBox").innerHTML=`<div class="badge">Admissions Committee Verdict</div><h2 class="big">${found}</h2><div class="resultGrid"><div class="mini"><div class="l">What you wanted</div><div class="v">${labelDesired(desired)}</div></div><div class="mini"><div class="l">What you found</div><div class="v">${found}</div></div><div class="mini"><div class="l">Compatibility</div><div class="v">${comp}%</div></div></div><p class="verdict">${verdict}</p><p class="verdict"><b>${fam}</b> · Promotion potential: <b>${promo}</b></p><p class="verdict">${match}</p><p class="verdict">${rec}</p><div class="break">${breakdown()}</div>`;
+go("result");
+}
+function compat(f){if(desired==="relationship"){if(f.includes("Relationship"))return 88;if(f.includes("Delightful"))return 48;return 15}if(desired==="situationship"){if(f.includes("Delightful"))return 86;if(f.includes("Relationship"))return 62;return 20}if(desired==="none"){if(f.includes("Wrong"))return 5;if(f.includes("Delightful"))return 35;return 25}return 50}
+function breakdown(){return["communication","initiative","reliability","curiosity","kindness","chemistry","stimulation","peace","clarity","integration"].map(k=>`<div class="row"><span>${cap(k)}</span><div class="track"><div class="fill" style="width:${(scores[k]||0)*10}%"></div></div><b>${scores[k]||0}</b></div>`).join("")}
+function cap(k){return {communication:"Communication",initiative:"Initiative",reliability:"Reliability",curiosity:"Curiosity",kindness:"Kindness",chemistry:"Chemistry",stimulation:"Stimulation",peace:"Peace",clarity:"Clarity",integration:"Integration"}[k]}
+function toggleCatalogue(){let c=document.getElementById("catalogue"); if(c.style.display==="block"){c.style.display="none";return;} c.style.display="block";c.innerHTML=`<h3>❤️ Relationship Roles</h3><div class="catalogue">${cat(catalogue.rel)}</div><h3>🍷 The Delightful Complications</h3><div class="catalogue">${cat(catalogue.delight)}</div><h3>📦 Wrong Deliveries</h3><div class="catalogue">${cat(catalogue.wrong)}</div>`}
+function cat(a){return a.map(x=>`<div class="entry"><b>${x[0]}</b><p>${x[1]}</p></div>`).join("")}
+</script>
+</body>
+</html>
